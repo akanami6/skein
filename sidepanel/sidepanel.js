@@ -49,7 +49,7 @@ let contextType = 'folder';     // 'folder' | 'conversation'
 let modalMode = null;
 let modalParentId = null;
 let dragConvId = null;          // 当前拖拽中的对话 key
-const expandedPlatforms = new Set(); // 展开全部的平台名
+const expandedPlatforms = new Set(); // Show all的平台名
 
 // ====== 渲染文件夹树（含对话） ======
 async function renderFolderTree() {
@@ -70,13 +70,13 @@ async function renderFolderTree() {
         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="1" opacity="0.5">
           <path d="M2 6C2 4.89543 2.89543 4 4 4H9.17157C9.70201 4 10.2107 4.21071 10.5858 4.58579L12 6H20C21.1046 6 22 6.89543 22 8V18C22 19.1046 21.1046 20 20 20H4C2.89543 20 2 19.1046 2 18V6Z"/>
         </svg>
-        <p class="empty-text">还没有文件夹</p>
-        <p class="empty-subtext">点击底部"新建文件夹"开始整理</p>
+        <p class="empty-text">No folders yet</p>
+        <p class="empty-subtext">Click "New Folder" below to get started</p>
       </div>`;
   }
   container.innerHTML = folderHtml;
 
-  // —— 未分类区域（独立滚动容器） ——
+  // —— Uncategorized区域（独立滚动容器） ——
   const uncategorizedConvs = Object.values(allConvs)
     .filter(c => !c.folderId)
     .sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0));
@@ -88,7 +88,7 @@ async function renderFolderTree() {
            data-drop-zone="true" data-folder-id="">
         <div class="uncategorized-header" id="uncategorizedHeader" style="cursor:pointer;">
           <span class="folder-toggle expanded">▶</span>
-          <span class="folder-icon">📁</span> 未分类 <span class="folder-count">${uncategorizedConvs.length}</span>
+          <span class="folder-icon">📁</span> Uncategorized <span class="folder-count">${uncategorizedConvs.length}</span>
         </div>
         <div class="folder-children expanded" id="uncategorizedConvs">`;
 
@@ -145,14 +145,14 @@ function renderConvItem(conv, indent) {
   const timeStr = formatRelativeTime(conv.lastUpdated);
   const platformLabel = { chatgpt: 'GPT', claude: 'Claude', gemini: 'Gem' }[conv.platform] || '';
   const deletedClass = conv.sourceDeleted ? ' conv-source-deleted' : '';
-  const deletedBadge = conv.sourceDeleted ? ' <span style="font-size:10px;color:var(--danger);">[已删除]</span>' : '';
+  const deletedBadge = conv.sourceDeleted ? ' <span style="font-size:10px;color:var(--danger);">[Deleted]</span>' : '';
   return `
     <div class="conv-in-folder${deletedClass}" draggable="true"
          data-conv-id="${escapeHtml(conv.id || '')}"
          data-url="${escapeHtml(conv.url || '')}"
          style="padding-left:${indent}px;">
       <span class="conversation-platform-badge">${platformLabel}</span>
-      ${escapeHtml(conv.title || '未命名')}${deletedBadge}
+      ${escapeHtml(conv.title || 'Untitled')}${deletedBadge}
       <span style="float:right;font-size:10px;color:var(--text-secondary);">${timeStr}</span>
     </div>`;
 }
@@ -174,7 +174,7 @@ function bindTreeEvents() {
     });
   });
 
-  // 未分类头点击 → 展开/折叠
+  // Uncategorized头点击 → 展开/折叠
   const uncatHeader = document.getElementById('uncategorizedHeader');
   if (uncatHeader) {
     uncatHeader.addEventListener('click', () => {
@@ -197,7 +197,7 @@ function bindTreeEvents() {
     });
   }
 
-  // 对话项（树内 + 未分类内）点击 → 打开 / 右键
+  // 对话项（树内 + Uncategorized内）点击 → 打开 / 右键
   const bindConvItem = (item) => {
     item.addEventListener('click', () => {
       openConvUrl(item.dataset.url);
@@ -274,7 +274,7 @@ async function renderPlatformConversations() {
     if (list.length === 0) {
       contentEl.innerHTML = `
         <div style="padding:8px 12px;font-size:12px;color:var(--text-secondary);font-style:italic;">
-          暂无对话
+          No chats
         </div>`;
       continue;
     }
@@ -286,14 +286,14 @@ async function renderPlatformConversations() {
     for (const conv of displayList) {
       const timeStr = formatRelativeTime(conv.lastUpdated);
       const isInFolder = conv.folderId ? true : false;
-      const deletedBadge = conv.sourceDeleted ? ' <span style="font-size:10px;color:var(--danger);">[已删除]</span>' : '';
+      const deletedBadge = conv.sourceDeleted ? ' <span style="font-size:10px;color:var(--danger);">[Deleted]</span>' : '';
       html += `
         <div class="conversation-item${conv.sourceDeleted ? ' conv-source-deleted' : ''}" draggable="true"
              data-url="${escapeHtml(conv.url || '')}"
              data-conv-id="${escapeHtml(conv.id || '')}">
           <span style="display:flex;align-items:center;gap:4px;">
             ${isInFolder ? '<span style="font-size:10px;">📁</span>' : ''}
-            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(conv.title || '未命名')}${deletedBadge}</span>
+            <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(conv.title || 'Untitled')}${deletedBadge}</span>
             <span style="font-size:10px;color:var(--text-secondary);flex-shrink:0;">${timeStr}</span>
           </span>
         </div>`;
@@ -302,14 +302,14 @@ async function renderPlatformConversations() {
     if (list.length > 20) {
       const remaining = list.length - 20;
       html += isExpanded
-        ? `<div class="show-more-btn" data-platform="${platform}">收起</div>`
-        : `<div class="show-more-btn" data-platform="${platform}">展开全部 (${remaining} 条)</div>`;
+        ? `<div class="show-more-btn" data-platform="${platform}">Collapse</div>`
+        : `<div class="show-more-btn" data-platform="${platform}">Show all (${remaining} )</div>`;
     }
 
     contentEl.innerHTML = html;
   }
 
-  // "展开全部"按钮事件
+  // "Show all"按钮事件
   document.querySelectorAll('.show-more-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const platform = btn.dataset.platform;
@@ -349,12 +349,12 @@ function formatRelativeTime(timestamp) {
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (seconds < 60) return '刚刚';
-  if (minutes < 60) return `${minutes}分钟前`;
-  if (hours < 24) return `${hours}小时前`;
-  if (days < 7) return `${days}天前`;
-  if (days < 30) return `${Math.floor(days / 7)}周前`;
-  return `${Math.floor(days / 30)}月前`;
+  if (seconds < 60) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days < 7) return `${days}d ago`;
+  if (days < 30) return `${Math.floor(days / 7)}w ago`;
+  return `${Math.floor(days / 30)}mo ago`;
 }
 
 // ====== 搜索 ======
@@ -404,11 +404,11 @@ function displaySearchResults(results, query) {
   if (results.length === 0) {
     container.style.display = 'block';
     container.innerHTML = `
-      <div class="search-results-header">没有找到匹配的对话</div>`;
+      <div class="search-results-header">No matching chats</div>`;
     return;
   }
 
-  let html = `<div class="search-results-header">🔍 找到 ${results.length} 个结果</div>`;
+  let html = `<div class="search-results-header">🔍 Found ${results.length} result(s)</div>`;
 
   results.forEach(conv => {
     const platformLabel = { chatgpt: 'GPT', claude: 'Claude', gemini: 'Gem' }[conv.platform] || '';
@@ -465,7 +465,7 @@ function initButtons() {
   document.getElementById('btnRefresh').addEventListener('click', async () => {
     const btn = document.getElementById('btnRefresh');
     btn.style.animation = 'spin 0.6s linear';
-    showToast('正在全量刷新...');
+    showToast('Refreshing...');
 
     try {
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -474,9 +474,9 @@ function initButtons() {
           chrome.tabs.sendMessage(tab.id, { type: 'TRIGGER_FULL_SYNC', platform: 'chatgpt' }, (resp) => {
             if (chrome.runtime.lastError) {
               console.warn('刷新消息发送失败:', chrome.runtime.lastError.message);
-              showToast('请先打开 ChatGPT 页面', 'warning');
+              showToast('Open a ChatGPT tab first', 'warning');
             } else {
-              showToast('全量刷新已触发，等待同步...');
+              showToast('Refresh triggered. Syncing...');
             }
           });
           break;
@@ -489,7 +489,7 @@ function initButtons() {
         }
       }
     } catch (e) {
-      showToast('刷新失败', 'error');
+      showToast('Refresh failed', 'error');
     }
 
     setTimeout(() => { btn.style.animation = ''; }, 600);
@@ -521,9 +521,9 @@ function openModal(mode, parentId, existingName = '') {
   const input = document.getElementById('modalInput');
 
   if (mode === 'create') {
-    title.textContent = parentId ? '新建子文件夹' : '新建文件夹';
+    title.textContent = parentId ? 'New Subfolder' : 'New Folder';
   } else if (mode === 'rename') {
-    title.textContent = '重命名文件夹';
+    title.textContent = 'Rename Folder';
   }
 
   input.value = existingName;
@@ -534,7 +534,7 @@ function openModal(mode, parentId, existingName = '') {
 function closeModal() {
   const overlay = document.getElementById('modalOverlay');
   overlay.style.display = 'none';
-  // 若 .modal-dialog 被换成了自定义内容（提示词编辑器/变量表单/确认/升级框），
+  // 若 .modal-dialog 被换成了自定义内容（提示词Edit器/变量表单/确认/升级框），
   // 点遮罩关闭时还原默认结构，避免下次 openModal 找不到 #modalTitle/#modalInput 而报错
   const input = document.getElementById('modalInput');
   if (!input) {
@@ -553,17 +553,17 @@ async function handleModalConfirm() {
   const name = input.value.trim();
 
   if (!name) {
-    showToast('请输入文件夹名称', 'warning');
+    showToast('Enter a folder name', 'warning');
     return;
   }
 
   try {
     if (modalMode === 'create') {
       await ChatStorage.createFolder(name, modalParentId);
-      showToast('文件夹已创建');
+      showToast('Folder created');
     } else if (modalMode === 'rename') {
       await ChatStorage.renameFolder(contextTargetId, name);
-      showToast('已重命名');
+      showToast('Renamed');
       contextTargetId = null;
     }
 
@@ -574,7 +574,7 @@ async function handleModalConfirm() {
       closeModal();
       showUpgradeDialog();
     } else {
-      showToast(err.message || '操作失败', 'error');
+      showToast(err.message || 'Operation failed', 'error');
     }
   }
 }
@@ -617,7 +617,7 @@ function initDragAndDrop() {
     });
   };
 
-  // dragstart：对话项开始拖拽（文件夹树 + 未分类面板）
+  // dragstart：对话项开始拖拽（文件夹树 + Uncategorized面板）
   tree.querySelectorAll('.conv-in-folder[draggable]').forEach(bindDragStart);
   if (uncatPanel) uncatPanel.querySelectorAll('.conv-in-folder[draggable]').forEach(bindDragStart);
 
@@ -638,15 +638,15 @@ function initDragAndDrop() {
       const folderId = zone.dataset.folderId || null;
       try {
         await ChatStorage.moveConversation(dragConvId, folderId);
-        showToast(folderId ? '已移入文件夹' : '已移出文件夹');
+        showToast(folderId ? 'Moved to folder' : 'Removed from folder');
         await renderAll();
       } catch (err) {
-        showToast('移动失败', 'error');
+        showToast('Move failed', 'error');
       }
     });
   };
 
-  // dragover + drop：文件夹节点和未分类区域
+  // dragover + drop：文件夹节点和Uncategorized区域
   tree.querySelectorAll('[data-drop-zone]').forEach(bindDropZone);
   if (uncatPanel) uncatPanel.querySelectorAll('[data-drop-zone]').forEach(bindDropZone);
 }
@@ -702,13 +702,13 @@ function initContextMenu() {
       }
 
       if (action === 'delete') {
-        console.log('Skein: 删除操作 type=', contextType, 'id=', contextTargetId);
+        console.log('Skein: Delete操作 type=', contextType, 'id=', contextTargetId);
         if (contextType === 'folder' && contextTargetId) {
           confirmDeleteFolder(contextTargetId);
         } else if (contextType === 'conversation' && contextTargetId) {
           confirmDeleteConversation(contextTargetId);
         } else {
-          showToast('无法删除', 'error');
+          showToast('Cannot delete', 'error');
         }
         return;
       }
@@ -722,7 +722,7 @@ async function showFolderSubmenu() {
   const folders = Object.values(data.folders || {}).sort((a, b) => (a.order || 0) - (b.order || 0));
 
   // 构建文件夹层级子菜单
-  let html = `<div class="context-menu-item" data-action="moveToFolderTarget" data-folder-id="">📂 未分类</div>`;
+  let html = `<div class="context-menu-item" data-action="moveToFolderTarget" data-folder-id="">📂 Uncategorized</div>`;
   for (const folder of folders) {
     html += `<div class="context-menu-item" data-action="moveToFolderTarget" data-folder-id="${folder.id}">📁 ${escapeHtml(folder.name)}</div>`;
   }
@@ -738,7 +738,7 @@ async function showFolderSubmenu() {
 
       if (contextTargetId) {
         await ChatStorage.moveConversation(contextTargetId, folderId);
-        showToast(folderId ? '已移动' : '已移出文件夹');
+        showToast(folderId ? 'Moved' : 'Removed from folder');
         await renderAll();
       }
     });
@@ -760,17 +760,17 @@ function showContextMenu(x, y) {
   convOnlyItems.forEach(el => el.style.display = contextType === 'conversation' ? '' : 'none');
 
   if (contextType === 'folder') {
-    deleteItem.textContent = '🗑️ 删除文件夹';
+    deleteItem.textContent = '🗑️ Delete Folder';
   } else {
-    deleteItem.textContent = '🗑️ 删除对话';
+    deleteItem.textContent = '🗑️ Delete Chat';
   }
 
-  // 如果没有 contextTargetId（空白区域右键），只显示新建文件夹
+  // 如果没有 contextTargetId（空白区域右键），只显示New Folder
   if (contextType === 'folder' && !contextTargetId) {
     folderOnlyItems.forEach(el => el.style.display = 'none');
     deleteItem.style.display = 'none';
     menu.querySelector('[data-action="newSubfolder"]').style.display = '';
-    menu.querySelector('[data-action="newSubfolder"]').textContent = '📁 新建文件夹';
+    menu.querySelector('[data-action="newSubfolder"]').textContent = '📁 New Folder';
     moveItem.style.display = 'none';
   }
 
@@ -787,13 +787,13 @@ function showContextMenu(x, y) {
   }
 }
 
-// 保存默认弹窗 HTML，以便升级弹窗关闭后恢复
+// Save默认弹窗 HTML，以便升级弹窗关闭后恢复
 const defaultModalHTML = `
-  <h3 class="modal-title" id="modalTitle">新建文件夹</h3>
-  <input type="text" class="modal-input" id="modalInput" placeholder="输入文件夹名称..." maxlength="50">
+  <h3 class="modal-title" id="modalTitle">New Folder</h3>
+  <input type="text" class="modal-input" id="modalInput" placeholder="Folder name..." maxlength="50">
   <div class="modal-actions">
-    <button class="btn-modal btn-cancel" id="btnModalCancel">取消</button>
-    <button class="btn-modal btn-confirm" id="btnModalConfirm">确定</button>
+    <button class="btn-modal btn-cancel" id="btnModalCancel">Cancel</button>
+    <button class="btn-modal btn-confirm" id="btnModalConfirm">OK</button>
   </div>`;
 
 // ====== 升级提示 ======
@@ -805,11 +805,11 @@ function showUpgradeDialog() {
     <div class="upgrade-dialog">
       <div class="upgrade-icon">🚀</div>
       <div class="upgrade-title">Skein Pro — Coming Soon</div>
-      <div class="upgrade-text">我们正在准备 Pro 版本，敬请期待</div>
+      <div class="upgrade-text">Pro features are on the way. Stay tuned.</div>
       <ul class="upgrade-features">
-        <li>📁 无限文件夹 + 嵌套子文件夹</li>
-        <li>📋 无限提示词库（免费版限 5 条，含 {{变量}} 填充）</li>
-        <li>📥 对话正文导出</li>
+        <li>📁 Unlimited folders &amp; nested subfolders</li>
+        <li>📋 Unlimited prompts (free tier: 5, with {{variable}} support)</li>
+        <li>📥 Full conversation export</li>
       </ul>
       <button class="btn-modal btn-confirm" style="margin-top:8px;width:100%;" id="btnUpgradeClose">Got it</button>
     </div>`;
@@ -823,7 +823,7 @@ function showUpgradeDialog() {
   });
 }
 
-// ====== 删除确认弹窗 ======
+// ====== Delete确认弹窗 ======
 
 async function confirmDeleteFolder(folderId) {
   const data = await ChatStorage.readAll();
@@ -844,10 +844,10 @@ async function confirmDeleteFolder(folderId) {
   const n = countFolderConvs(folderId);
 
   showConfirmDialog(
-    `确定删除文件夹「${folder.name}」？<br><br>其中的 ${n} 条对话将移到「未分类」。<br>此操作不可撤销。`,
+    `Delete folder "${folder.name}"?<br><br>${n} chats inside will be moved to Uncategorized.<br>This cannot be undone.`,
     async () => {
       await ChatStorage.deleteFolder(folderId);
-      showToast('文件夹已删除');
+      showToast('Folder deleted');
       contextTargetId = null;
       await renderAll();
     }
@@ -858,23 +858,23 @@ async function confirmDeleteConversation(convId) {
   const data = await ChatStorage.readAll();
   const conv = data.conversations[convId];
 
-  // 未分类的对话直接删，不确认
+  // Uncategorized的对话直接删，不确认
   if (!conv || !conv.folderId) {
     await ChatStorage.deleteConversation(convId);
-    showToast('对话已删除');
+    showToast('Chat deleted');
     contextTargetId = null;
     await renderAll();
     return;
   }
 
   const folder = data.folders[conv.folderId];
-  const folderName = folder ? folder.name : '未知文件夹';
+  const folderName = folder ? folder.name : 'Unknown folder';
 
   showConfirmDialog(
-    `确定删除对话「${conv.title || '未命名'}」？<br><br>它目前在「${folderName}」中。此操作不可撤销。`,
+    `Delete "${conv.title || 'Untitled'}"?<br><br>It's currently in "${folderName}". This cannot be undone.`,
     async () => {
       await ChatStorage.deleteConversation(convId);
-      showToast('对话已删除');
+      showToast('Chat deleted');
       contextTargetId = null;
       await renderAll();
     }
@@ -889,8 +889,8 @@ function showConfirmDialog(messageHtml, onConfirm) {
     <div class="confirm-dialog">
       <p class="confirm-text">${messageHtml}</p>
       <div class="modal-actions">
-        <button class="btn-modal btn-cancel" id="btnConfirmCancel">取消</button>
-        <button class="btn-modal btn-confirm btn-danger-confirm" id="btnConfirmOk">确认删除</button>
+        <button class="btn-modal btn-cancel" id="btnConfirmCancel">Cancel</button>
+        <button class="btn-modal btn-confirm btn-danger-confirm" id="btnConfirmOk">Delete</button>
       </div>
     </div>`;
 
@@ -983,7 +983,7 @@ function initMessageListener() {
     }
     if (message.type === 'EXPORT_PROGRESS') {
       const { attempt, count } = message.payload || {};
-      updatePersistentToast(`正在加载完整对话…（第${attempt}轮，已收集${count}条）`);
+      updatePersistentToast(`Loading full conversation... (round ${attempt}, ${count} collected)`);
     }
     sendResponse({ received: true });
   });
@@ -1023,13 +1023,13 @@ async function showDiagnostics() {
   convs.forEach(c => { if (byPlatform[c.platform] !== undefined) byPlatform[c.platform]++; });
 
   const msg = [
-    `总对话: ${convs.length} | 文件夹: ${folders.length}`,
+    `Chats: ${convs.length} | Folders: ${folders.length}`,
     `ChatGPT: ${byPlatform.chatgpt} | Claude: ${byPlatform.claude} | Gemini: ${byPlatform.gemini}`,
-    `存储key: chatfolder_data`
+    `Storage key: chatfolder_data`
   ].join('\n');
 
-  console.log('Skein 诊断:\n' + msg);
-  showToast(`对话: GPT ${byPlatform.chatgpt} / Claude ${byPlatform.claude} / Gemini ${byPlatform.gemini}`);
+  console.log('Skein diagnostics:\n' + msg);
+  showToast(`Chats: GPT ${byPlatform.chatgpt} / Claude ${byPlatform.claude} / Gemini ${byPlatform.gemini}`);
 }
 
 // ====== 工具函数 ======
@@ -1092,7 +1092,7 @@ async function applyCollapsedState() {
     }
   }
 
-  // 未分类
+  // Uncategorized
   if (collapsedFolders['__uncategorized__']) {
     const convsDiv = document.getElementById('uncategorizedConvs');
     const toggle = document.querySelector('#uncategorizedHeader .folder-toggle');
@@ -1114,7 +1114,7 @@ async function applyCollapsedState() {
 
 // ====== 提示词库（阶段五） ======
 // 决定 A：免费可用，超过 5 条引导升级 Pro（沿用 createFolder 的 FREE_LIMIT 套路）
-// 决定 B：插入前若含 {{变量}}，弹小表单逐个填写后再替换插入
+// 决定 B：Insert前若含 {{变量}}，弹小表单逐个填写后再替换Insert
 
 function initPromptLibrary() {
   document.getElementById('btnPromptClose').addEventListener('click', closePromptLibrary);
@@ -1172,8 +1172,8 @@ async function renderPromptList() {
     listEl.innerHTML = `
       <div class="prompt-empty">
         <div class="prompt-empty-icon">📝</div>
-        <p>还没有提示词</p>
-        <p class="prompt-empty-sub">把常用的提问模板存起来，一键插入到对话框。<br>支持 {{变量}} 占位，插入前可逐个填写。</p>
+        <p>No prompts yet</p>
+        <p class="prompt-empty-sub">Save your go-to prompts and insert them with one click.<br>Use {{variable}} placeholders — fill them in right before inserting.</p>
       </div>`;
     return;
   }
@@ -1182,7 +1182,7 @@ async function renderPromptList() {
   for (const p of prompts) {
     const vars = extractPromptVariables(p.body);
     const varBadge = vars.length
-      ? `<span class="prompt-var-badge" title="含 ${vars.length} 个变量">{{ }} ${vars.length}</span>`
+      ? `<span class="prompt-var-badge" title="${vars.length} variable(s)">{{ }} ${vars.length}</span>`
       : '';
     const flat = (p.body || '').replace(/\s+/g, ' ').trim();
     const preview = escapeHtml(flat.slice(0, 80)) + (flat.length > 80 ? '…' : '');
@@ -1193,9 +1193,9 @@ async function renderPromptList() {
           <div class="prompt-card-body">${preview}</div>
         </div>
         <div class="prompt-card-actions">
-          <button class="btn-prompt-insert" data-action="insert" data-id="${escapeHtml(p.id)}" title="插入到输入框">插入</button>
-          <button class="btn-prompt-icon" data-action="edit" data-id="${escapeHtml(p.id)}" title="编辑">✏️</button>
-          <button class="btn-prompt-icon" data-action="del" data-id="${escapeHtml(p.id)}" title="删除">🗑️</button>
+          <button class="btn-prompt-insert" data-action="insert" data-id="${escapeHtml(p.id)}" title="Insert into chat">Insert</button>
+          <button class="btn-prompt-icon" data-action="edit" data-id="${escapeHtml(p.id)}" title="Edit">✏️</button>
+          <button class="btn-prompt-icon" data-action="del" data-id="${escapeHtml(p.id)}" title="Delete">🗑️</button>
         </div>
       </div>`;
   }
@@ -1216,24 +1216,24 @@ async function renderPromptList() {
   });
 }
 
-// 新建 / 编辑提示词（复用 #modalOverlay）
+// 新建 / Edit Prompt（复用 #modalOverlay）
 function openPromptEditor(prompt) {
   const isEdit = !!prompt;
   const overlay = document.getElementById('modalOverlay');
   const dialog = overlay.querySelector('.modal-dialog');
 
   dialog.innerHTML = `
-    <h3 class="modal-title">${isEdit ? '编辑提示词' : '新建提示词'}</h3>
+    <h3 class="modal-title">${isEdit ? 'Edit Prompt' : 'New Prompt'}</h3>
     <input type="text" class="modal-input" id="promptTitleInput"
-           placeholder="标题，如：润色英文邮件" maxlength="80"
+           placeholder="Title, e.g. Polish an email" maxlength="80"
            value="${isEdit ? escapeHtml(prompt.title) : ''}">
     <textarea class="modal-input modal-textarea" id="promptBodyInput"
-              placeholder="提示词内容，可用 {{变量}} 占位，例如：&#10;请把下面这段话改写得更{{风格}}：{{原文}}"
+              placeholder="Prompt body. Use {{variable}} placeholders, e.g.:&#10;Rewrite this to be more {{tone}}: {{text}}"
               rows="6">${isEdit ? escapeHtml(prompt.body) : ''}</textarea>
-    <div class="prompt-editor-hint">💡 用 <code>{{名称}}</code> 添加变量，插入前会弹出表单让你逐个填写。</div>
+    <div class="prompt-editor-hint">💡 Use <code>{{name}}</code> to add variables. You'll fill them in before inserting.</div>
     <div class="modal-actions">
-      <button class="btn-modal btn-cancel" id="btnPromptEditCancel">取消</button>
-      <button class="btn-modal btn-confirm" id="btnPromptEditSave">保存</button>
+      <button class="btn-modal btn-cancel" id="btnPromptEditCancel">Cancel</button>
+      <button class="btn-modal btn-confirm" id="btnPromptEditSave">Save</button>
     </div>`;
 
   overlay.style.display = 'flex';
@@ -1246,7 +1246,7 @@ function openPromptEditor(prompt) {
   document.getElementById('btnPromptEditSave').addEventListener('click', () => handlePromptSave(isEdit ? prompt.id : null));
 }
 
-// 还原 #modalOverlay 到默认结构并隐藏（编辑器/变量表单共用）
+// 还原 #modalOverlay 到默认结构并隐藏（Edit器/变量表单共用）
 function restoreModal() {
   const overlay = document.getElementById('modalOverlay');
   overlay.style.display = 'none';
@@ -1258,16 +1258,16 @@ async function handlePromptSave(id) {
   const title = (document.getElementById('promptTitleInput').value || '').trim();
   const body = (document.getElementById('promptBodyInput').value || '').trim();
 
-  if (!title) { showToast('请输入标题', 'warning'); return; }
-  if (!body) { showToast('请输入内容', 'warning'); return; }
+  if (!title) { showToast('Enter a title', 'warning'); return; }
+  if (!body) { showToast('Enter prompt content', 'warning'); return; }
 
   try {
     if (id) {
       await ChatStorage.updatePrompt(id, { title, body });
-      showToast('提示词已更新');
+      showToast('Prompt updated');
     } else {
       await ChatStorage.createPrompt({ title, body });
-      showToast('提示词已保存');
+      showToast('Prompt saved');
     }
     restoreModal();
     await renderPromptList();
@@ -1276,23 +1276,23 @@ async function handlePromptSave(id) {
       restoreModal();
       showUpgradeDialog();
     } else {
-      showToast(err.message || '保存失败', 'error');
+      showToast(err.message || 'Save failed', 'error');
     }
   }
 }
 
 function confirmDeletePrompt(prompt) {
   showConfirmDialog(
-    `确定删除提示词「${escapeHtml(prompt.title)}」？<br><br>此操作不可撤销。`,
+    `Delete prompt "${escapeHtml(prompt.title)}"?<br><br>This cannot be undone.`,
     async () => {
       await ChatStorage.deletePrompt(prompt.id);
-      showToast('提示词已删除');
+      showToast('Prompt deleted');
       await renderPromptList();
     }
   );
 }
 
-// 插入入口：无变量直接插入，有变量先弹表单
+// Insert入口：无变量直接Insert，有变量先弹表单
 function startInsertPrompt(prompt) {
   const vars = extractPromptVariables(prompt.body);
   if (vars.length === 0) {
@@ -1309,15 +1309,15 @@ function showVariableForm(prompt, vars) {
   const fields = vars.map(v => `
     <label class="var-field">
       <span class="var-label">${escapeHtml(v)}</span>
-      <input type="text" class="modal-input var-input" data-var="${escapeHtml(v)}" placeholder="填写「${escapeHtml(v)}」">
+      <input type="text" class="modal-input var-input" data-var="${escapeHtml(v)}" placeholder=""${escapeHtml(v)}"">
     </label>`).join('');
 
   dialog.innerHTML = `
-    <h3 class="modal-title">填写变量 · ${escapeHtml(prompt.title)}</h3>
+    <h3 class="modal-title">Fill Variables · ${escapeHtml(prompt.title)}</h3>
     <div class="var-form">${fields}</div>
     <div class="modal-actions">
-      <button class="btn-modal btn-cancel" id="btnVarCancel">取消</button>
-      <button class="btn-modal btn-confirm" id="btnVarConfirm">插入</button>
+      <button class="btn-modal btn-cancel" id="btnVarCancel">Cancel</button>
+      <button class="btn-modal btn-confirm" id="btnVarConfirm">Insert</button>
     </div>`;
 
   overlay.style.display = 'flex';
@@ -1338,7 +1338,7 @@ function showVariableForm(prompt, vars) {
 
   document.getElementById('btnVarConfirm').addEventListener('click', submit);
   document.getElementById('btnVarCancel').addEventListener('click', restoreModal);
-  // 末尾输入框回车直接插入；非末尾回车跳到下一个
+  // 末尾输入框回车直接Insert；非末尾回车跳到下一个
   const inputs = Array.from(dialog.querySelectorAll('.var-input'));
   inputs.forEach((inp, i) => {
     inp.addEventListener('keydown', (e) => {
@@ -1354,7 +1354,7 @@ function showVariableForm(prompt, vars) {
 // 把文本发给当前活跃 AI 标签页的 content script 写入输入框
 async function doInsert(text) {
   if (!text || !text.trim()) {
-    showToast('内容为空，未插入', 'warning');
+    showToast('Nothing to insert', 'warning');
     return;
   }
   try {
@@ -1364,26 +1364,26 @@ async function doInsert(text) {
     const isAI = /chatgpt\.com|chat\.openai\.com|claude\.ai|gemini\.google\.com/.test(url);
 
     if (!tab || !isAI) {
-      showToast('请先切换到 ChatGPT / Claude / Gemini 页面', 'warning');
+      showToast('Switch to a ChatGPT, Claude or Gemini tab first', 'warning');
       return;
     }
 
     chrome.tabs.sendMessage(tab.id, { type: 'INSERT_PROMPT', payload: { text } }, (resp) => {
       if (chrome.runtime.lastError) {
-        showToast('插入失败，请刷新该页面后重试', 'error');
+        showToast('Insert failed. Refresh the page and retry', 'error');
         return;
       }
       if (resp && resp.success) {
-        showToast('已插入到输入框');
+        showToast('Inserted');
         closePromptLibrary();
       } else if (resp && resp.error === 'no_input_box') {
-        showToast('未找到输入框，请确认页面已打开对话', 'warning');
+        showToast('No input box found. Open a chat page first', 'warning');
       } else {
-        showToast('插入失败', 'error');
+        showToast('Insert failed', 'error');
       }
     });
   } catch (e) {
-    showToast('插入失败', 'error');
+    showToast('Insert failed', 'error');
   }
 }
 
@@ -1411,7 +1411,7 @@ async function exportBackup() {
   const dateStr = now.toISOString().slice(0, 10);
 
   // —— Markdown 版 ——
-  let md = `# Skein 对话索引备份\n\n> 导出时间: ${now.toLocaleString('zh-CN')}\n\n`;
+  let md = `# Skein Chat Index Backup\n\n> Exported: ${now.toLocaleString('en-US')}\n\n`;
   const platforms = ['chatgpt', 'claude', 'gemini'];
   const platformNames = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini' };
   const folders = data.folders || {};
@@ -1423,7 +1423,7 @@ async function exportBackup() {
       .sort((a, b) => (b.lastUpdated || 0) - (a.lastUpdated || 0));
     if (convs.length === 0) continue;
 
-    md += `## ${platformNames[platform]}（${convs.length} 条）\n\n`;
+    md += `## ${platformNames[platform]}(${convs.length})\n\n`;
 
     // 按文件夹分组
     const platformFolders = Object.values(folders)
@@ -1444,7 +1444,7 @@ async function exportBackup() {
         }
       }
       for (const conv of (folderConvs[folder.id] || [])) {
-        md += `${prefix}  - [${escapeHtml(conv.title || '未命名')}](${conv.url || ''})\n`;
+        md += `${prefix}  - [${escapeHtml(conv.title || 'Untitled')}](${conv.url || ''})\n`;
       }
     }
 
@@ -1452,9 +1452,9 @@ async function exportBackup() {
       writeFolder(folder, 0);
     }
     if (uncategorized.length > 0) {
-      md += `- 📂 未分类\n`;
+      md += `- 📂 Uncategorized\n`;
       for (const conv of uncategorized) {
-        md += `  - [${escapeHtml(conv.title || '未命名')}](${conv.url || ''})\n`;
+        md += `  - [${escapeHtml(conv.title || 'Untitled')}](${conv.url || ''})\n`;
       }
     }
     md += '\n';
@@ -1466,7 +1466,7 @@ async function exportBackup() {
   const json = JSON.stringify({ folders, conversations }, null, 2);
   downloadFile(`skein-backup-${dateStr}.json`, json, 'application/json;charset=utf-8');
 
-  showToast('备份已下载（Markdown + JSON）');
+  showToast('Backup downloaded (Markdown + JSON)');
 }
 
 // 导出方式 2：当前对话正文导出（Pro 功能）
@@ -1481,7 +1481,7 @@ async function exportCurrentConversation(convId) {
 
   const conv = (data.conversations || {})[convId];
   if (!conv) {
-    showToast('对话不存在', 'error');
+    showToast('Chat not found', 'error');
     return;
   }
 
@@ -1492,7 +1492,7 @@ async function exportCurrentConversation(convId) {
     const isAI = /chatgpt\.com|chat\.openai\.com|claude\.ai|gemini\.google\.com/.test(tabUrl);
 
     if (!tab || !isAI) {
-      showToast('请先在浏览器里打开 ChatGPT / Claude / Gemini 页面', 'warning');
+      showToast('Open a ChatGPT, Claude or Gemini tab first', 'warning');
       return;
     }
 
@@ -1504,51 +1504,51 @@ async function exportCurrentConversation(convId) {
         const tu = new URL(tabUrl);
         // 比较 pathname（忽略 query/hash 差异）
         if (cu.pathname !== tu.pathname) {
-          showToast('请先在浏览器里打开这条对话，再导出', 'warning');
+          showToast('Open this chat in your browser first, then export', 'warning');
           return;
         }
       } catch (_) { /* URL 解析失败，仍然尝试导出 */ }
     }
 
-    showPersistentToast('正在加载完整对话…');
+    showPersistentToast('Loading full conversation...');
     chrome.tabs.sendMessage(tab.id, { type: 'EXPORT_CURRENT_CONVERSATION' }, (resp) => {
       removePersistentToast();
       if (chrome.runtime.lastError) {
-        showToast('抓取失败，请刷新该页面后重试', 'error');
+        showToast('Scrape failed. Refresh the page and retry.', 'error');
         return;
       }
       if (resp && resp.success && resp.data) {
         const msgCount = (resp.data.messages || []).length;
         if (msgCount === 0) {
-          showToast('未抓取到消息内容，请确认页面已完全加载', 'warning');
+          showToast('No messages captured. Make sure the page is fully loaded.', 'warning');
           return;
         }
         const md = generateConversationMarkdown(resp.data);
         const dateStr = new Date().toISOString().slice(0, 10);
         const safeTitle = (resp.data.title || 'conversation').replace(/[\\/:*?"<>|]/g, '_').substring(0, 60);
         downloadFile(`skein-${safeTitle}-${dateStr}.md`, md, 'text/markdown;charset=utf-8');
-        showToast(`对话已导出（${msgCount} 条消息）`);
+        showToast(`Exported (${msgCount} messages)`);
       } else {
-        showToast('抓取失败：未找到对话内容', 'error');
+        showToast('Scrape failed: no content found', 'error');
       }
     });
   } catch (e) {
-    showToast('导出失败', 'error');
+    showToast('Export failed', 'error');
   }
 }
 
 // 将抓取到的消息转成 Markdown
 function generateConversationMarkdown(data) {
-  const title = data.title || '未命名对话';
+  const title = data.title || 'Untitled';
   const platform = data.platform || '';
-  const dateStr = new Date().toLocaleString('zh-CN');
+  const dateStr = new Date().toLocaleString('en-US');
   let md = `# ${title}\n\n`;
-  md += `> 来源: ${platform} | 导出时间: ${dateStr}\n\n`;
+  md += `> Source: ${platform} | Exported: ${dateStr}\n\n`;
   md += `---\n\n`;
 
   let lastRole = '';
   for (const msg of (data.messages || [])) {
-    const roleLabel = msg.role === 'user' ? '## 用户' : '## 助手';
+    const roleLabel = msg.role === 'user' ? '## User' : '## Assistant';
     // 连续同角色不重复标题
     if (msg.role !== lastRole) {
       md += `${roleLabel}\n\n`;
@@ -1559,7 +1559,7 @@ function generateConversationMarkdown(data) {
   }
 
   if ((data.messages || []).length === 0) {
-    md += `*(没有抓取到消息内容)*\n\n`;
+    md += `*(No message content captured)*\n\n`;
   }
 
   return md;

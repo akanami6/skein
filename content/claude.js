@@ -32,7 +32,7 @@ class ClaudeAdapter extends PlatformAdapter {
       el.querySelector('[class*="title"], [class*="name"]')?.textContent ||
       el.getAttribute('title') ||
       el.textContent ||
-      '未命名对话'
+      'Untitled'
     ).trim();
   }
 
@@ -75,7 +75,7 @@ class ClaudeAdapter extends PlatformAdapter {
       }
     }
 
-    return '未命名对话';
+    return 'Untitled';
   }
 
   getConversationContent() {

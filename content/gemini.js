@@ -174,7 +174,7 @@ class GeminiAdapter extends PlatformAdapter {
 
     // 过滤占位文本
     if (/^(New chat|新对话|新聊天|untitled|Chat)$/i.test(text)) {
-      return '未命名对话';
+      return 'Untitled';
     }
 
     if (text && text.length >= 2 && text.length < 300) {
@@ -188,7 +188,7 @@ class GeminiAdapter extends PlatformAdapter {
       if (innerText && innerText.length >= 2) return innerText;
     }
 
-    return text || '未命名对话';
+    return text || 'Untitled';
   }
 
   getConversationId(el) {
@@ -221,7 +221,7 @@ class GeminiAdapter extends PlatformAdapter {
         return text;
       }
     }
-    return '未命名对话';
+    return 'Untitled';
   }
 
   getConversationContent() {

@@ -398,7 +398,7 @@ function initSkein() {
           sendResponse({
             success: true,
             data: {
-              title: title || '未命名对话',
+              title: title || 'Untitled',
               platform,
               convId: convId || '',
               messages: content.messages || []

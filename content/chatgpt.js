@@ -248,11 +248,11 @@ class ChatGPTAdapter extends PlatformAdapter {
       if (!candidate) continue;
       const text = (candidate.textContent || '').trim();
       if (text && text.length > 2 && text.length < 300) {
-        return text.replace(/^ChatGPT\s*[-–—]\s*/, '').replace(/^New Chat$/i, '新对话').trim();
+        return text.replace(/^ChatGPT\s*[-–—]\s*/, '').replace(/^New Chat$/i, 'New Chat').trim();
       }
     }
 
-    return (el.getAttribute('title') || el.getAttribute('aria-label') || el.textContent || '未命名对话').trim().substring(0, 200);
+    return (el.getAttribute('title') || el.getAttribute('aria-label') || el.textContent || 'Untitled').trim().substring(0, 200);
   }
 
   getConversationId(el) {
@@ -295,7 +295,7 @@ class ChatGPTAdapter extends PlatformAdapter {
         return el.textContent.trim();
       }
     }
-    return '未命名对话';
+    return 'Untitled';
   }
 
   async getConversationContent() {
@@ -512,13 +512,13 @@ class ChatGPTAdapter extends PlatformAdapter {
             animation:cf-export-spin 0.8s linear infinite;
           "></div>
           <div style="font-size:18px;font-weight:600;margin-bottom:8px;">
-            Skein · 正在导出完整对话
+            Skein · Exporting full conversation
           </div>
           <div style="font-size:13px;color:#a6adc8;margin-bottom:20px;line-height:1.5;">
-            正在自动翻阅历史消息以抓取完整内容，请勿操作此页面…
+            Scrolling through history to capture all messages. Please don't interact with this page...
           </div>
           <div style="font-size:14px;color:#89b4fa;font-weight:500;" id="chatfolder-export-count">
-            已加载 0 条消息
+            0 messages loaded
           </div>
         </div>
       </div>
@@ -531,7 +531,7 @@ class ChatGPTAdapter extends PlatformAdapter {
 
   _updateOverlayCount(n) {
     const el = document.getElementById('chatfolder-export-count');
-    if (el) el.textContent = `已加载 ${n} 条消息`;
+    if (el) el.textContent = `${n} messages loaded`;
   }
 
   _removeExportOverlay() {
